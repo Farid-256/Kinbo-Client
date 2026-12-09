@@ -39,12 +39,12 @@ const Navbar = () => {
 
                 <div>
                     <Link href='/'><h3 className="text-3xl text-blue-500">
-                        <span className="text-blue-700 text-4xl">O</span>
-                        <span className="text-blue-600">u</span>
-                        <span className="text-blue-500">m</span>
-                        <span className="text-blue-400">b</span>
-                        <span className="text-blue-300">O</span>
+                        <span className="text-blue-600 text-4xl">O</span>
+                        <span className="text-blue-500">u</span>
+                        <span className="text-blue-400">m</span>
+                        <span className="text-blue-300">b</span>
                         <span className="text-blue-200">O</span>
+                        <span className="text-blue-100">O</span>
 
                     </h3></Link>
                 </div>

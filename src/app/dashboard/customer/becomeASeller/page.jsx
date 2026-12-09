@@ -95,7 +95,7 @@ const BecomeSeller = () => {
                 </div>
                 <h1 className="text-3xl font-bold text-gray-800">Become a Seller</h1>
                 <p className="text-gray-500 mt-2">
-                    Start selling your products on Kinbo. Fill the form below and our admin will contact you.
+                    Start selling your products on Oumboo. Fill the form below and our admin will contact you.
                 </p>
             </div>
 
@@ -181,7 +181,7 @@ const BecomeSeller = () => {
                     <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-lg">
                         <FaCheckCircle className="text-blue-600 text-xl mt-0.5" />
                         <div className="text-sm text-gray-700">
-                            <p className="font-medium">I am interested in joining Kinbo as a seller</p>
+                            <p className="font-medium">I am interested in joining Oumboo as a seller</p>
                             <p className="text-gray-500 mt-1">
                                 Once you submit, the admin will contact you.
                             </p>

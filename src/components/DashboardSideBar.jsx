@@ -1,12 +1,13 @@
 'use client'
 import { useSession } from "@/lib/auth-client";
-import { Bars, House, Box, CirclePlus, ChartColumn,CurlyBracketsLock, CopyPicture, TagDollar, DatabaseMagnifier, Factory } from "@gravity-ui/icons";
+import { Bars, House, Box, CirclePlus, ChartColumn,CurlyBracketsLock, CopyPicture, TagDollar, DatabaseMagnifier, Factory, Receipt } from "@gravity-ui/icons";
 import { Button, Drawer } from "@heroui/react";
 import Link from "next/link";
 
 
 const adminManu = [
     { icon: ChartColumn, href: '/dashboard/admin', label: "Orders" },
+    { icon: Receipt, href: '/dashboard/admin/complaint', label: "Complaint" },
     { icon: Factory, href: '/dashboard/admin/seller-requests', label: "Seller Requests" },
     { icon: CurlyBracketsLock, href: '/dashboard/admin/companies', label: "All Companies" },
     { icon: CopyPicture, href: '/dashboard/admin/set-Bannar', label: "Set Bannar" },
@@ -21,7 +22,8 @@ const sellerManu = [
 
 const customerManu = [
     { icon: House, href: '/dashboard/customer', label: "Profile" },
-    { icon: DatabaseMagnifier, href: '/dashboard/customer/becomeASeller', label: "Become a Seller" },
+    { icon: Receipt, href: '/dashboard/customer/complaint', label: "Complaint" },
+    { icon: DatabaseMagnifier, href: '/dashboard/customer/becomeASeller', label: "Become a Seller" }
 ]
 
 
