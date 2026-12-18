@@ -17,16 +17,16 @@ const Footer = () => {
             <div className="max-w-7xl mx-auto px-6 py-12">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 
-                    {/* ১. Brand Section */}
+                    {/*Brand Section */}
                     <div>
                         <div>
                             <Link href='/'><h3 className="text-3xl text-blue-500">
-                                <span className="text-blue-700 text-4xl">O</span>
-                                <span className="text-blue-600">u</span>
-                                <span className="text-blue-500">m</span>
-                                <span className="text-blue-400">b</span>
-                                <span className="text-blue-300">O</span>
-                                <span className="text-blue-200">O</span>
+                                <span className="text-blue-600 text-4xl">o</span>
+                                <span className="text-blue-500">u</span>
+                                <span className="text-blue-400">m</span>
+                                <span className="text-blue-300">b</span>
+                                <span className="text-blue-200">o</span>
+                                <span className="text-blue-100">o</span>
 
                             </h3></Link>
                         </div>

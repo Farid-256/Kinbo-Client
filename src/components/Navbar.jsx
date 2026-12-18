@@ -39,12 +39,12 @@ const Navbar = () => {
 
                 <div>
                     <Link href='/'><h3 className="text-3xl text-blue-500">
-                        <span className="text-blue-600 text-4xl">O</span>
+                        <span className="text-blue-600 text-4xl">o</span>
                         <span className="text-blue-500">u</span>
                         <span className="text-blue-400">m</span>
                         <span className="text-blue-300">b</span>
-                        <span className="text-blue-200">O</span>
-                        <span className="text-blue-100">O</span>
+                        <span className="text-blue-200">o</span>
+                        <span className="text-blue-100">o</span>
 
                     </h3></Link>
                 </div>
@@ -95,31 +95,52 @@ const Navbar = () => {
                         {open === false ? <IoReorderThreeOutline className="text-3xl" /> : <RxCross2 className="text-3xl" />}
                     </button>
                 </div>
-            </nav>
 
-            {/* Mobile Menu Dropdown */}
-            <div className="md:hidden flex flex-col pr-10 items-end">
+                {/* Mobile Menu Dropdown */}
                 {
-                    open === true && (<div className="flex flex-col gap-5 mt-4">
-                        <Link onClick={closeMenu} href='/' className={`text-xl ${pathName === '/' ? 'font-bold text-blue-500' : 'text-xl text-gray-500'}`}>Home</Link>
+                    open && (
+                        <div className="md:hidden absolute right-4 top-full mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-xl p-4 z-50">
 
-                        <Link onClick={closeMenu} href='/dashboard/seller' className={`text-xl ${pathName === '/dashboard/seller' ? 'font-bold text-blue-500' : 'text-gray-500'}`}>Dashboard</Link>
+                            <div className="flex flex-col gap-4 items-end">
 
-                        <Link onClick={closeMenu} href='/about' className={`text-xl ${pathName === '/about' ? 'font-bold text-blue-500' : 'text-gray-500'}`}>About</Link>
-
-                        <div>
-                            {
-                                user ? <button onClick={() => { handleSignOut(); closeMenu(); }} className="px-8 py-2 bg-blue-900 font-bold text-yellow-200 cursor-pointer hover:bg-blue-700 hover:text-white">
-                                    Log Out</button> : <Link href='/auth/login'>
-
-                                    <button onClick={closeMenu} className="px-8 py-2 bg-blue-900 font-bold text-yellow-200 cursor-pointer hover:bg-blue-700 hover:text-white">Login</button>
+                                <Link onClick={closeMenu} href='/'
+                                    className={`text-xl ${pathName === '/' ? 'font-bold text-blue-500' : 'text-gray-500'}`}>
+                                    Home
                                 </Link>
-                            }
+
+                                <Link onClick={closeMenu} href='/dashboard/seller'
+                                    className={`text-xl ${pathName === '/dashboard/seller' ? 'font-bold text-blue-500' : 'text-gray-500'}`}>
+                                    Dashboard
+                                </Link>
+
+                                <Link onClick={closeMenu} href='/about'
+                                    className={`text-xl ${pathName === '/about' ? 'font-bold text-blue-500' : 'text-gray-500'}`}>
+                                    About
+                                </Link>
+
+                                <div>
+                                    {
+                                        user ?
+                                            <button onClick={() => { handleSignOut(); closeMenu(); }}
+                                                className="w-full px-8 py-2 bg-blue-900 font-bold text-yellow-200 cursor-pointer hover:bg-blue-700 hover:text-white rounded">
+                                                Log Out
+                                            </button>
+                                            :
+                                            <Link href='/auth/login'>
+                                                <button onClick={closeMenu}
+                                                    className="w-full px-8 py-2 bg-blue-900 font-bold text-yellow-200 cursor-pointer hover:bg-blue-700 hover:text-white rounded">
+                                                    Login
+                                                </button>
+                                            </Link>
+                                    }
+                                </div>
+
+                            </div>
                         </div>
-                    </div>
                     )
                 }
-            </div>
+        </nav >
+
         </>
     )
 }

@@ -28,14 +28,13 @@ const Bannar = () => {
     return (
         <div className="w-full mb-5">
 
-            <div className="relative w-full bg-gray-100 overflow-hidden shadow-sm">
+            <div className="relative w-full h-75 sm:h-87.5 md:h-auto md:aspect-16/5 bg-gray-100 overflow-hidden rounded-lg shadow-sm">
                 <Image
                     src={banner.imageUrl}
-                    alt={banner.title || 'Banner'}
-                    width={0}
-                    height={0}
+                    alt={banner.title || "Banner"}
+                    fill
                     sizes="100vw"
-                    className="w-full h-auto"
+                    className="w-full h-full md:h-auto object-cover object-left md:object-contain"
                     unoptimized
                     priority
                 />
