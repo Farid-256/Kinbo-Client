@@ -24,7 +24,7 @@ const ProductCard = ({ product, brandName }) => {
             <div className="bg-white rounded-sm shadow-md border border-gray-200 
         overflow-hidden hover:shadow-xs transition-all duration-300 hover:-translate-y-0.2 flex flex-col h-full">
 
-                {/* Image Container */}
+                {/* Image Container (Brand badge removed from overlay) */}
                 <div className="relative w-full aspect-4/3 bg-gray-100 overflow-hidden">
 
                     <Image
@@ -35,19 +35,20 @@ const ProductCard = ({ product, brandName }) => {
                         className="object-cover object-center"
                         unoptimized
                     />
-
-                    {/* Brand Badge */}
-                    {brandName && (
-                        <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm
-                            text-blue-700 text-xs font-semibold px-3 py-1.5
-                            rounded-full shadow-sm border border-blue-100 z-10">
-                            {brandName}
-                        </span>
-                    )}
                 </div>
 
                 {/* Product Content */}
-                <div className="p-3 sm:p-4 flex flex-col flex-1">
+                <div className="p-3 sm:p-4 flex flex-col flex-1 border-t border-gray-100">
+
+                    {/* Brand Badge — moved below image */}
+                    {brandName && (
+                        <div className="mb-2">
+                            <span className="inline-block bg-blue-50 text-blue-700 text-xs font-semibold
+                                px-2.5 py-1 rounded-full border border-blue-100">
+                                {brandName}
+                            </span>
+                        </div>
+                    )}
 
                     {/* Product Name */}
                     <h3 className="text-sm sm:text-base font-medium text-gray-800
