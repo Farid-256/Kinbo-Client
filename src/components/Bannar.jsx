@@ -27,7 +27,7 @@ const Bannar = () => {
 
     return (
         <div className="w-full mb-5 px-4 lg:px-20">
-            <div className="relative w-full aspect-16/10 sm:aspect-16/7 md:aspect-16/5 bg-gray-100 overflow-hidden rounded-xl shadow-sm">
+            <div className="relative w-full aspect-16/10 sm:aspect-16/6 md:aspect-16/5 bg-gray-100 overflow-hidden rounded-xl shadow-sm">
                 <Image
                     src={banner.imageUrl}
                     alt={banner.title || "Banner"}
