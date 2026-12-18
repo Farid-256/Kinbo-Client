@@ -18,7 +18,7 @@ const Bannar = () => {
     if (!banner?.imageUrl) {
         return (
             <div className="w-full px-4 lg:px-20 py-4">
-                <div className="relative w-full aspect-video md:aspect-16/5 bg-gray-100 flex items-center justify-center rounded-2xl">
+                <div className="w-full h-64 md:h-96 bg-gray-100 flex items-center justify-center rounded-2xl">
                     <p className="text-gray-400">No banner set yet</p>
                 </div>
             </div>
@@ -26,14 +26,14 @@ const Bannar = () => {
     }
 
     return (
-        <div className="w-full mb-5 px-4 lg:px-20">
-            <div className="relative w-full aspect-16/10 sm:aspect-16/6 md:aspect-16/5 bg-gray-100 overflow-hidden rounded-xl shadow-sm">
+        <div className="w-full mb-6">
+            <div className="w-full max-w-7xl mx-auto overflow-hidden rounded-sm shadow-sm bg-[#f5f2ed]">
                 <Image
                     src={banner.imageUrl}
                     alt={banner.title || "Banner"}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 1200px"
-                    className="object-contain bg-white"
+                    width={1920}
+                    height={1080}
+                    className="w-full h-auto block"
                     unoptimized
                     priority
                 />
