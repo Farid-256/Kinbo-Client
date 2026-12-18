@@ -4,82 +4,112 @@ import Link from 'next/link';
 const ProductCard = ({ product, brandName }) => {
     if (!product) return null;
 
-    //Discount logic
-    const hasDiscount = product.discountPrice && Number(product.discountPrice) > 0;
-    const originalPrice = Number(product.price);
-    const discountAmount = Number(product.discountPrice);
-    const finalPrice = hasDiscount ? originalPrice - discountAmount : originalPrice;
-    const discountPercent = hasDiscount
-        ? Math.round((discountAmount / originalPrice) * 100)
-        : 0;
+    const marketPrice = Number(product.marketPrice ?? product.price) || 0;
+    const rawOumbooPrice = Number(product.oumbooPrice);
+
+    const hasOumbooPrice =
+        product.oumbooPrice !== null &&
+        product.oumbooPrice !== undefined &&
+        product.oumbooPrice !== '' &&
+        !Number.isNaN(rawOumbooPrice) &&
+        rawOumbooPrice > 0 &&
+        rawOumbooPrice < marketPrice;
+
+    const oumbooPrice = hasOumbooPrice ? rawOumbooPrice : marketPrice;
+    const saveAmount = hasOumbooPrice ? marketPrice - oumbooPrice : 0;
 
     return (
-        <Link href={`/shop/${product._id}`}>
+        <Link href={`/shop/${product._id}`} className="block h-full group">
+
             <div className="bg-white rounded-sm shadow-md border border-gray-200 
         overflow-hidden hover:shadow-xs transition-all duration-300 hover:-translate-y-0.2 flex flex-col h-full">
 
                 {/* Image Container */}
-                <div className="relative w-full aspect-square bg-white p-2">
+                <div className="relative w-full aspect-4/3 bg-gray-100 overflow-hidden">
+
                     <Image
                         src={product.image}
                         alt={product.name}
                         fill
-                        className="object-contain"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        className="object-cover object-center"
                         unoptimized
                     />
 
+                    {/* Brand Badge */}
                     {brandName && (
-                        <span className="absolute top-2 left-2 bg-blue-600 text-white 
-                    text-xs font-semibold px-3 py-1.5 rounded-lg shadow-md z-10">
+                        <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm
+                            text-blue-700 text-xs font-semibold px-3 py-1.5
+                            rounded-full shadow-sm border border-blue-100 z-10">
                             {brandName}
-                        </span>
-                    )}
-
-                    {/* Discount % Badge — Top Right */}
-                    {hasDiscount && (
-                        <span className="absolute top-2 right-2 bg-red-500 text-white 
-                    text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md z-10">
-                            -{discountPercent}%
                         </span>
                     )}
                 </div>
 
-                {/* Content */}
-                <div className="p-4 flex flex-col flex-1 border-t border-gray-50">
-                    <h3 className="text-base sm:text-lg font-bold text-gray-800 line-clamp-2 leading-snug">
+                {/* Product Content */}
+                <div className="p-3 sm:p-4 flex flex-col flex-1">
+
+                    {/* Product Name */}
+                    <h3 className="text-sm sm:text-base font-medium text-gray-800
+                        line-clamp-2 leading-relaxed group-hover:text-blue-600
+                        transition-colors min-h-10">
                         {product.name}
                     </h3>
 
-                    {/* ===== PRICE SECTION ===== */}
-                    <div className="mt-auto pt-3 flex items-center justify-between">
-                        <div className="flex items-center flex-wrap gap-1 sm:gap-2">
-                            {hasDiscount ? (
-                                <>
-                                    {/* Original Price — strikethrough */}
-                                    <div className='flex items-center gap-1'>
-                                        <h3 className="text-xs sm:text-sm text-gray-400">Market Price: </h3>
-                                        <span className="text-xs sm:text-sm text-gray-400 line-through">
-                                            {originalPrice} Taka
-                                        </span>
+                    {/* Price Section */}
+                    <div className="mt-auto pt-4">
+
+                        {hasOumbooPrice ? (
+                            <div className="space-y-2">
+
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+
+                                    <span className="text-xs text-gray-400">
+                                        Market:
+                                    </span>
+
+                                    <span className="text-sm text-gray-400 line-through">
+                                        {marketPrice}/-
+                                    </span>
+
+                                </div>
+
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+
+                                    <div className="flex items-center gap-x-2">
+                                        <p className="text-xs text-gray-500 mb-0.5">
+                                            Oumboo:
+                                        </p>
+
+                                        <p className="text-lg sm:text-xl text-blue-700">
+                                            {oumbooPrice}/-
+                                        </p>
                                     </div>
 
+                                    <span className="text-xs font-semibold text-green-700
+                                        bg-green-50 px-2.5 py-1.5 rounded-lg">
+                                        Save {saveAmount}/-
+                                    </span>
 
-                                    {/* Final Price — bold pink */}
-                                    <div className='flex items-center gap-1'>
-                                        <h3 className="text-xs sm:text-sm text-gray-400">Oumboo Price: </h3>
-                                        <span className="text-lg sm:text-xl font-bold text-pink-600">
-                                            {finalPrice} Taka
-                                        </span>
-                                    </div>
+                                </div>
 
-                                </>
-                            ) : (
-                                <span className="text-lg sm:text-xl font-bold text-gray-800">
-                                    {originalPrice} Taka
-                                </span>
-                            )}
-                        </div>
+                            </div>
+                        ) : (
+
+                            <div>
+                                <p className="text-xs text-gray-500 mb-0.5">
+                                    Oumboo Price
+                                </p>
+
+                                <p className="text-lg sm:text-xl font-bold text-gray-800">
+                                    {marketPrice}/-
+                                </p>
+                            </div>
+
+                        )}
+
                     </div>
+
                 </div>
             </div>
         </Link>

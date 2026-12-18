@@ -79,8 +79,8 @@ const AddProduct = () => {
             companyName: productData.companyName,
             name: productData.name,
             category: productData.category,
-            price: Number(productData.price),
-            discountPrice: Number(productData.discountPrice) || 0,
+            marketPrice: Number(productData.marketPrice),
+            oumbooPrice: Number(productData.oumbooPrice) || 0,
             stock: Number(productData.stock),
             image: imageUrl,
             description: productData.description,
@@ -89,6 +89,7 @@ const AddProduct = () => {
             sellerId: user?.id,
             status: 'active'
         }
+
 
         try {
             const res = await creatProduct(submitData)
@@ -136,17 +137,21 @@ const AddProduct = () => {
                         <input type="text" name="name" required placeholder="e.g. Refined flour"
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
-                    
+
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
                         <select name="category" required
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-                            <option value="">Select Category</option>
-                            <option value="Food">Food</option>
+                            <option value="">All Categories</option>
+                            <option value="Rice">Rice</option>
+                            <option value="Flour">Flour</option>
+                            <option value="Lentils/Dal">Lentils/Dal</option>
+                            <option value="Oil">Oil</option>
+                            <option value="Chemical">Chemical</option>
                             <option value="Chicken">Chicken</option>
                             <option value="Fish">Fish</option>
                             <option value="Egg">Egg</option>
-                            <option value="Chemical">Chemical</option> 
+                            <option value="Spices">Spices</option>
                             <option value="Others">Others</option>
                         </select>
                     </div>
@@ -155,15 +160,16 @@ const AddProduct = () => {
                 {/* Price, Discount & Stock */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Price Taka</label>
-                        <input type="number" name="price" required placeholder="Real Price: e.g. 500"
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Market Price</label>
+                        <input type="number" name="marketPrice" required placeholder="e.g. 700"
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Discount Price</label>
-                        <input type="number" name="discountPrice" placeholder="Discount Price: e.g. 50"
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Oumboo Price</label>
+                        <input type="number" name="oumbooPrice" placeholder="e.g. 680"
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
+
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Stock Quantity</label>
                         <input type="number" name="stock" required placeholder="e.g. 20"
