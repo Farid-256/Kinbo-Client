@@ -11,28 +11,60 @@ const ProductDetails = async ({ params }) => {
     const { id } = await params;
     const { token } = await auth.api.getToken({
         headers: await headers()
-    })
+    });
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
     const res = await fetch(`${baseUrl}/api/products/${id}`, {
         headers: {
             authorization: `Bearer ${token}`
-        }
-    })
-    const product = await res.json()
+        },
+        cache: "no-store"
+    });
+    const product = await res.json();
 
-    const company = await getSellerCompany(product.sellerId)
+    if (!product || product.error) {
+        return (
+            <div className="max-w-7xl mx-auto p-6 text-center py-16">
+                <p className="text-xl font-semibold text-gray-700">Product not found</p>
+                <Link href="/" className="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline mt-4">
+                    <IoArrowBack />
+                    Back to Shop
+                </Link>
+            </div>
+        );
+    }
 
-    const hasDiscount = product.discountPrice && Number(product.discountPrice) > 0;
-    const originalPrice = Number(product.price);
-    const discountAmount = Number(product.discountPrice);
-    const finalPrice = hasDiscount ? originalPrice - discountAmount : originalPrice;
-    const discountPercent = hasDiscount
-        ? Math.round((discountAmount / originalPrice) * 100)
-        : 0;
+    const company = await getSellerCompany(product.sellerId);
+
+    // Market Price vs Oumboo Price logic (with legacy fallback)
+    const marketPrice = Number(product.marketPrice ?? product.price) || 0;
+    const rawOumbooPrice = Number(product.oumbooPrice);
+
+    const hasOumbooPrice =
+        product.oumbooPrice !== null &&
+        product.oumbooPrice !== undefined &&
+        product.oumbooPrice !== '' &&
+        !Number.isNaN(rawOumbooPrice) &&
+        rawOumbooPrice > 0 &&
+        rawOumbooPrice < marketPrice;
+
+    const legacyDiscount = Number(product.discountPrice);
+    const hasLegacyDiscount =
+        !hasOumbooPrice &&
+        legacyDiscount > 0 &&
+        legacyDiscount < marketPrice;
+
+    const oumbooPrice = hasOumbooPrice
+        ? rawOumbooPrice
+        : hasLegacyDiscount
+            ? legacyDiscount
+            : marketPrice;
+
+    const hasDiscount = oumbooPrice < marketPrice;
+    const saveAmount = hasDiscount ? marketPrice - oumbooPrice : 0;
 
     return (
-        <div className="max-w-7xl mx-auto p-6">
+        <div className="max-w-7xl mx-auto p-4 sm:p-6">
 
             {/* Back Link */}
             <Link href="/" className="inline-flex items-center gap-2 text-blue-600 font-semibold hover:underline mb-6">
@@ -40,27 +72,29 @@ const ProductDetails = async ({ params }) => {
                 Back to Shop
             </Link>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 bg-white rounded-3xl shadow-sm border border-gray-100 p-4 sm:p-6 md:p-8">
                 {/* Left: Product Image */}
                 <div className="lg:sticky lg:top-24 lg:self-start">
-                    <div className="relative w-full h-96 bg-gray-50 rounded-2xl overflow-hidden">
+                    <div className="relative w-full aspect-4/3 sm:aspect-square bg-gray-100 rounded-2xl overflow-hidden border border-gray-100">
                         <Image
                             src={product.image}
                             alt={product.name}
                             fill
-                            className="object-contain p-4"
+                            sizes="(max-width: 1024px) 100vw, 50vw"
+                            className="object-cover object-center"
                             unoptimized
+                            priority
                         />
+                    </div>
 
-                        {/* Company Badge */}
-                        <span className="absolute top-4 left-4 bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full uppercase tracking-wide">
-                            {company?.companyName || 'Brand Name'}
+                    {/* Company Badge — moved below image so product photo stays clean */}
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                        <span className="inline-block bg-blue-50 text-blue-700 text-xs font-semibold px-3.5 py-1.5 rounded-full border border-blue-100 uppercase tracking-wide">
+                            {company?.companyName || product.companyName || 'Brand Name'}
                         </span>
-
-                        {/* Discount % Badge */}
-                        {hasDiscount && (
-                            <span className="absolute top-4 right-4 bg-red-500 text-white text-sm font-bold px-3 py-1.5 rounded-lg shadow-md">
-                                -{discountPercent}%
+                        {product.category && (
+                            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                                {product.category}
                             </span>
                         )}
                     </div>
@@ -70,33 +104,41 @@ const ProductDetails = async ({ params }) => {
                 <div className="flex flex-col">
 
                     {/* Title */}
-                    <h1 className="text-3xl md:text-4xl font-bold text-gray-800">
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 leading-snug">
                         {product.name}
                     </h1>
 
-                    {/*Price Section with Discount */}
-                    <div className="flex items-end gap-3 mt-5">
+                    {/* Price Section: Market vs Oumboo + Save */}
+                    <div className="mt-5 space-y-2">
                         {hasDiscount ? (
                             <>
-                                {/* Original Price — strikethrough */}
-                                <span className="text-2xl text-gray-400 line-through">
-                                    ৳{originalPrice}
-                                </span>
+                            <div className="flex flex-col">
+                                <div className="flex items-center gap-2 text-gray-400">
+                                    <span className="text-sm">Market Price:</span>
+                                    <span className="text-xl line-through">{marketPrice}/-</span>
+                                </div>
 
-                                {/* Final Price — bold pink */}
-                                <span className="text-4xl font-bold text-pink-600">
-                                    ৳{finalPrice}
-                                </span>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-sm text-gray-500">Oumboo Price:</span>
+                                        <span className="text-xl sm:text-xl text-blue-700">
+                                            {oumbooPrice}/-
+                                        </span>
+                                    </div>
 
-                                {/* Save Amount */}
-                                <span className="text-sm text-green-600 font-semibold bg-green-50 px-2 py-1 rounded-md mb-1">
-                                    Save ৳{discountAmount}
-                                </span>
+                                    <span className="text-sm text-green-700 font-semibold bg-green-50 px-3 py-1 rounded-lg">
+                                        Save {saveAmount}/-
+                                    </span>
+                                </div>
+                            </div>
                             </>
                         ) : (
-                            <span className="text-4xl font-bold text-blue-600">
-                                ৳{originalPrice}
-                            </span>
+                            <div>
+                                <p className="text-xs text-gray-500 mb-0.5">Oumboo Price</p>
+                                <span className="text-3xl sm:text-4xl font-bold text-gray-800">
+                                    {marketPrice}/-
+                                </span>
+                            </div>
                         )}
                     </div>
 
@@ -124,7 +166,6 @@ const ProductDetails = async ({ params }) => {
                             {product.description}
                         </p>
                     </div>
-
 
                     {/* Add to Cart */}
                     <AddToCartSection product={product} />

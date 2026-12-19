@@ -62,11 +62,10 @@ const Navbar = () => {
 
                 {/* Desktop Cart & Auth */}
                 <div className="hidden md:flex items-center gap-10">
-                    <Link href='/cart' className="flex flex-col items-center">
+                    <Link href='/cart' className="flex items-center">
                         <h3 className="text-2xl"><BsCart3 /></h3>
                         <div className="flex gap-1">
-                            <h3 className="text-xl text-gray-500">My Cart</h3>
-                            <h4 className="text-green-500">{totalItems}</h4>
+                            <h4 className="text-green-500">({totalItems})</h4>
                         </div>
                     </Link>
 
@@ -83,11 +82,10 @@ const Navbar = () => {
 
                 {/* Mobile Menu*/}
                 <div className="flex md:hidden items-center gap-5">
-                    <Link href='/cart' className="flex flex-col items-center">
+                    <Link href='/cart' className="flex items-center">
                         <h3 className="text-2xl"><BsCart3 /></h3>
                         <div className="flex gap-1">
-                            <h3 className="text-xl text-gray-500">My Cart</h3>
-                            <h4 className="text-green-500">{totalItems}</h4>
+                            <h4 className="text-green-500">({totalItems})</h4>
                         </div>
                     </Link>
 

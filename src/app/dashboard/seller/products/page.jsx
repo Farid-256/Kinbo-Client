@@ -42,7 +42,7 @@ const SellerProducts = () => {
         try {
             const result = await deleteProduct(productId)
             if (result.deletedCount > 0) {
-                setProducts(products.filter(p => p._id !== productId))
+                setProducts(prev => prev.filter(p => p._id !== productId))
                 toast.success('Product deleted successfully!')
             } else {
                 toast.error('Failed to delete product')
@@ -84,86 +84,114 @@ const SellerProducts = () => {
                                 <tr className="bg-gray-50 text-gray-500">
                                     <th className="px-3 md:px-6 py-3 md:py-4 font-medium">Product</th>
                                     <th className="hidden md:table-cell px-6 py-4 font-medium">Category</th>
-                                    <th className="px-3 md:px-6 py-3 md:py-4 font-medium">Price</th>
-                                    <th className="hidden md:table-cell px-6 py-4 font-medium">Discount</th>
+                                    <th className="px-3 md:px-6 py-3 md:py-4 font-medium">Market Price</th>
+                                    <th className="hidden md:table-cell px-6 py-4 font-medium">Oumboo Price</th>
+                                    <th className="hidden lg:table-cell px-6 py-4 font-medium">Save</th>
                                     <th className="px-3 md:px-6 py-3 md:py-4 font-medium text-center md:text-left">Stock</th>
                                     <th className="px-3 md:px-6 py-3 md:py-4 font-medium text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {products.map((product) => (
-                                    <tr key={product._id} className="border-b border-gray-50 hover:bg-gray-50 transition">
+                                {products.map((product) => {
+                                    const marketPrice = Number(product.marketPrice ?? product.price) || 0
+                                    const rawOumbooPrice = Number(product.oumbooPrice)
+                                    const hasOumbooPrice =
+                                        product.oumbooPrice !== null &&
+                                        product.oumbooPrice !== undefined &&
+                                        product.oumbooPrice !== '' &&
+                                        !Number.isNaN(rawOumbooPrice) &&
+                                        rawOumbooPrice > 0 &&
+                                        rawOumbooPrice < marketPrice
 
-                                        <td className="px-3 md:px-6 py-3 md:py-4">
-                                            <div className="flex items-center gap-2 md:gap-3">
-                                                <Image
-                                                    src={product.image}
-                                                    width={40}
-                                                    height={40}
-                                                    alt={product.name}
-                                                    className="rounded-lg object-cover border border-gray-200 w-10 h-10 md:w-12 md:h-12 shrink-0"
-                                                />
-                                                <div className="min-w-0">
-                                                    <p className="font-semibold text-gray-800 line-clamp-2 md:line-clamp-1">
-                                                        {product.name}
-                                                    </p>
+                                    const oumbooPrice = hasOumbooPrice
+                                        ? rawOumbooPrice
+                                        : (Number(product.discountPrice) > 0 && Number(product.discountPrice) < marketPrice
+                                            ? Number(product.discountPrice)
+                                            : marketPrice)
+
+                                    const saveAmount = oumbooPrice < marketPrice ? marketPrice - oumbooPrice : 0
+
+                                    return (
+                                        <tr key={product._id} className="border-b border-gray-50 hover:bg-gray-50 transition">
+
+                                            <td className="px-3 md:px-6 py-3 md:py-4">
+                                                <div className="flex items-center gap-2 md:gap-3">
+                                                    <Image
+                                                        src={product.image}
+                                                        width={40}
+                                                        height={40}
+                                                        alt={product.name}
+                                                        className="rounded-lg object-cover border border-gray-200 w-10 h-10 md:w-12 md:h-12 shrink-0"
+                                                        unoptimized
+                                                    />
+                                                    <div className="min-w-0">
+                                                        <p className="font-semibold text-gray-800 line-clamp-2 md:line-clamp-1">
+                                                            {product.name}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </td>
+                                            </td>
 
-                                        <td className="hidden md:table-cell px-6 py-4 text-gray-600">
-                                            {product.category}
-                                        </td>
+                                            <td className="hidden md:table-cell px-6 py-4 text-gray-600">
+                                                {product.category}
+                                            </td>
 
-                                        <td className="px-3 md:px-6 py-3 md:py-4">
-                                            <span className="font-semibold text-gray-800">
-                                                {product.price} Taka
-                                            </span>
-                                        </td>
-
-                                        <td className="hidden md:table-cell px-6 py-4">
-                                            {product.discountPrice > 0 ? (
-                                                <span className="font-semibold text-green-600">
-                                                    {product.discountPrice}
+                                            <td className="px-3 md:px-6 py-3 md:py-4">
+                                                <span className="font-semibold text-gray-800">
+                                                    {marketPrice}/-
                                                 </span>
-                                            ) : (
-                                                <span className="text-xs text-gray-400">No discount</span>
-                                            )}
-                                        </td>
+                                            </td>
 
-                                        <td className="px-3 md:px-6 py-3 md:py-4 text-center md:text-left">
-                                            <span
-                                                className={`inline-block px-2 md:px-3 py-1 rounded-full text-[10px] md:text-xs font-medium ${product.stock > 10
-                                                        ? "bg-green-100 text-green-700"
-                                                        : product.stock > 0
-                                                            ? "bg-yellow-100 text-yellow-700"
-                                                            : "bg-red-100 text-red-700"
-                                                    }`}
-                                            >
-                                                {product.stock > 0 ? `${product.stock}` : "Out"}
-                                            </span>
-                                        </td>
+                                            <td className="hidden md:table-cell px-6 py-4">
+                                                <span className="font-semibold text-blue-700">
+                                                    {oumbooPrice}/-
+                                                </span>
+                                            </td>
 
-                                        <td className="px-3 md:px-6 py-3 md:py-4">
-                                            <div className="flex flex-col md:flex-row justify-end gap-1.5 md:gap-2">
-                                                <Link
-                                                    href={`/dashboard/seller/products/edit/${product._id}`}
-                                                    className="px-2 md:px-3 py-1 md:py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 font-medium rounded-lg transition text-[10px] md:text-xs text-center"
+                                            <td className="hidden lg:table-cell px-6 py-4">
+                                                {saveAmount > 0 ? (
+                                                    <span className="inline-block bg-green-50 text-green-700 font-semibold px-2.5 py-1 rounded-lg text-xs">
+                                                        Save {saveAmount}/-
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-xs text-gray-400">0/-</span>
+                                                )}
+                                            </td>
+
+                                            <td className="px-3 md:px-6 py-3 md:py-4 text-center md:text-left">
+                                                <span
+                                                    className={`inline-block px-2 md:px-3 py-1 rounded-full text-[10px] md:text-xs font-medium ${product.stock > 10
+                                                            ? "bg-green-100 text-green-700"
+                                                            : product.stock > 0
+                                                                ? "bg-yellow-100 text-yellow-700"
+                                                                : "bg-red-100 text-red-700"
+                                                        }`}
                                                 >
-                                                    Edit
-                                                </Link>
+                                                    {product.stock > 0 ? `${product.stock}` : "Out"}
+                                                </span>
+                                            </td>
 
-                                                <button
-                                                    onClick={() => handleDelete(product._id)}
-                                                    type="button"
-                                                    className="px-2 md:px-3 py-1 md:py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-medium rounded-lg transition text-[10px] md:text-xs cursor-pointer text-center"
-                                                >
-                                                    Delete
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
+                                            <td className="px-3 md:px-6 py-3 md:py-4">
+                                                <div className="flex flex-col md:flex-row justify-end gap-1.5 md:gap-2">
+                                                    <Link
+                                                        href={`/dashboard/seller/products/edit/${product._id}`}
+                                                        className="px-2 md:px-3 py-1 md:py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 font-medium rounded-lg transition text-[10px] md:text-xs text-center"
+                                                    >
+                                                        Edit
+                                                    </Link>
+
+                                                    <button
+                                                        onClick={() => handleDelete(product._id)}
+                                                        type="button"
+                                                        className="px-2 md:px-3 py-1 md:py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-medium rounded-lg transition text-[10px] md:text-xs cursor-pointer text-center"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )
+                                })}
                             </tbody>
                         </table>
                     </div>

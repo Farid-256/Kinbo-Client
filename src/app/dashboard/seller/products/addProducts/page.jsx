@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import { useRef, useState } from 'react'
-import { FaCloudUploadAlt, FaSpinner } from 'react-icons/fa'
+import { FaArrowLeft, FaCloudUploadAlt, FaSpinner } from 'react-icons/fa'
 import Image from 'next/image'
 
 const AddProduct = () => {
@@ -117,8 +117,8 @@ const AddProduct = () => {
                     <h1 className="text-3xl font-bold text-gray-800">Add New Product</h1>
                     <p className="text-gray-500 mt-1">Fill in the details to add a new product to your store.</p>
                 </div>
-                <Link href="/dashboard/seller/products" className="text-blue-600 font-semibold hover:underline">
-                    Back to Products
+                <Link href="/dashboard/seller/products" className="flex items-center gap-1 text-blue-600 font-semibold hover:underline">
+                    <FaArrowLeft /> Back
                 </Link>
             </div>
 

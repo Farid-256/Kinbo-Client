@@ -3,15 +3,15 @@ import { DashBoardSideBar } from "@/components/DashboardSideBar"
 
 const layout = ({ children }) => {
     return (
-        <div className="flex min-h-screen">
-            <DashBoardSideBar></DashBoardSideBar>
-            <main className="flex-1">
+        <div className="flex flex-col lg:flex-row min-h-screen">
+            <DashBoardSideBar />
+            <main className="flex-1 min-w-0">
                 {children}
             </main>
-
         </div>
+
     )
-       
+
 }
 
 export default layout
