@@ -5,6 +5,7 @@ import { authClient, useSession } from '@/lib/auth-client'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { FaBangladeshiTakaSign } from 'react-icons/fa6'
 import { toast } from 'react-toastify'
 
 const Checkout = () => {
@@ -127,9 +128,9 @@ const Checkout = () => {
                                         className="rounded-lg object-cover" unoptimized />
                                     <div className="flex-1 text-sm">
                                         <p className="font-medium line-clamp-1">{item.name}</p>
-                                        <p className="text-gray-500">{item.price} X {item.quantity} Tka</p>
+                                        <p className="text-gray-500">{item.price} X {item.quantity}/-</p>
                                     </div>
-                                    <p className="font-bold text-sm">{item.price * item.quantity} Taka</p>
+                                    <p className="font-bold text-sm">{item.price * item.quantity}/-</p>
                                 </div>
                             ))}
                         </div>
@@ -137,16 +138,16 @@ const Checkout = () => {
                         <div className="border-t pt-3 space-y-2 text-sm">
                             <div className="flex justify-between">
                                 <span>Subtotal</span>
-                                <span>{subtotal} Taka</span>
+                                <span>{subtotal}/-</span>
                             </div>
                             <div className="flex justify-between font-bold text-lg border-t pt-2">
                                 <span>Total</span>
-                                <span className="text-blue-600">{subtotal} Taka</span>
+                                <span className="text-blue-600">{subtotal}/-</span>
                             </div>
                         </div>
 
                         <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-center">
-                            <p className="text-green-700 font-semibold text-sm">💵 Cash on Delivery</p>
+                            <p className="text-green-700 font-semibold text-sm flex items-center gap-1 justify-center"> <span><FaBangladeshiTakaSign /></span> Cash on Delivery</p>
                         </div>
 
                         <button type="submit" disabled={submitting}

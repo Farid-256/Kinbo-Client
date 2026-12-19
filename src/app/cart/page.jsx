@@ -53,7 +53,7 @@ const Cart = () => {
 
                             <div className="flex-1">
                                 <h3 className="font-semibold text-gray-800">{item.name}</h3>
-                                <p className="text-blue-600 font-bold mt-1">৳ {item.price}</p>
+                                <p className="text-blue-600 font-bold mt-1">{item.price}/-</p>
         
                                 {item.selectedVariant && (
                                     <p className="text-sm text-gray-500">
@@ -78,11 +78,11 @@ const Cart = () => {
                         <div className="space-y-3 text-sm">
                             <div className="flex justify-between text-gray-600">
                                 <span>Subtotal</span>
-                                <span>{subtotal} Taka</span>
+                                <span>{subtotal}/-</span>
                             </div>
                             <div className="border-t border-gray-100 pt-3 flex justify-between text-lg font-bold text-gray-800">
                                 <span>Total</span>
-                                <span className="text-blue-600">{subtotal} Taka</span>
+                                <span className="text-blue-600">{subtotal}/-</span>
                             </div>
                         </div>
 

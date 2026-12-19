@@ -14,10 +14,16 @@ const AddToCartSection = ({ product }) => {
     const user = session?.user
 
     const isOwner = user?.id === product.sellerId
-    const isOutOfStock = Number(product.stock) <= 0
+    const stockLimit = Number(product.stock) || 0
+    const isOutOfStock = stockLimit <= 0
     const hasVariants = product.variantName && product.variantOptions?.length > 0
 
     const handleAdd = async () => {
+        if (!user?.id) {
+            toast.error('Please login to add items to cart')
+            return
+        }
+
         if (isOutOfStock) {
             toast.error('This product is out of stock')
             return
@@ -28,15 +34,34 @@ const AddToCartSection = ({ product }) => {
             return
         }
 
+        // Market Price vs Oumboo Price (with legacy fallback)
+        const marketPrice = Number(product.marketPrice ?? product.price) || 0
+        const rawOumbooPrice = Number(product.oumbooPrice)
 
-        const hasDiscount = product.discountPrice && Number(product.discountPrice) > 0
-        const originalPrice = Number(product.price)
-        const discountAmount = Number(product.discountPrice)
-        const finalPrice = hasDiscount ? originalPrice - discountAmount : originalPrice
+        const hasOumbooPrice =
+            product.oumbooPrice !== null &&
+            product.oumbooPrice !== undefined &&
+            product.oumbooPrice !== '' &&
+            !Number.isNaN(rawOumbooPrice) &&
+            rawOumbooPrice > 0 &&
+            rawOumbooPrice < marketPrice
+
+        const legacyDiscount = Number(product.discountPrice)
+        const hasLegacyDiscount =
+            !hasOumbooPrice &&
+            legacyDiscount > 0 &&
+            legacyDiscount < marketPrice
+
+        const finalPrice = hasOumbooPrice
+            ? rawOumbooPrice
+            : hasLegacyDiscount
+                ? legacyDiscount
+                : marketPrice
 
         await addToCart(product, quantity, finalPrice, selectedVariant)
         toast.success('Added to cart')
         setSelectedVariant('')
+        setQuantity(1)
     }
 
     // Owner message
@@ -53,7 +78,7 @@ const AddToCartSection = ({ product }) => {
         )
     }
 
-    //Out of stock
+    // Out of stock
     if (isOutOfStock) {
         return (
             <div className="mt-8 p-6 bg-red-50 border-2 border-red-200 rounded-lg text-center">
@@ -101,13 +126,19 @@ const AddToCartSection = ({ product }) => {
             <div className="flex items-center gap-4">
                 <span className="text-sm font-medium text-gray-700">Quantity:</span>
                 <div className="flex items-center border border-gray-300 rounded-lg">
-                    <button onClick={() => quantity > 1 && setQuantity(quantity - 1)}
-                        className="px-4 py-2 text-gray-600 hover:bg-gray-50 cursor-pointer">
+                    <button
+                        type="button"
+                        onClick={() => quantity > 1 && setQuantity(quantity - 1)}
+                        className="px-4 py-2 text-gray-600 hover:bg-gray-50 cursor-pointer"
+                    >
                         <FaMinus size={12} />
                     </button>
                     <span className="px-5 py-2 border-x border-gray-300 font-semibold">{quantity}</span>
-                    <button onClick={() => setQuantity(quantity + 1)}
-                        className="px-4 py-2 text-gray-600 hover:bg-gray-50 cursor-pointer">
+                    <button
+                        type="button"
+                        onClick={() => quantity < stockLimit && setQuantity(quantity + 1)}
+                        className="px-4 py-2 text-gray-600 hover:bg-gray-50 cursor-pointer"
+                    >
                         <FaPlus size={12} />
                     </button>
                 </div>
@@ -115,6 +146,7 @@ const AddToCartSection = ({ product }) => {
 
             {/* Add to Cart Button */}
             <button
+                type="button"
                 onClick={handleAdd}
                 className="w-full flex items-center justify-center gap-2 px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition shadow-md cursor-pointer"
             >

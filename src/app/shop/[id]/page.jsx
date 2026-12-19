@@ -112,25 +112,25 @@ const ProductDetails = async ({ params }) => {
                     <div className="mt-5 space-y-2">
                         {hasDiscount ? (
                             <>
-                            <div className="flex flex-col">
-                                <div className="flex items-center gap-2 text-gray-400">
-                                    <span className="text-sm">Market Price:</span>
-                                    <span className="text-xl line-through">{marketPrice}/-</span>
-                                </div>
-
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <div className="flex items-baseline gap-2">
-                                        <span className="text-sm text-gray-500">Oumboo Price:</span>
-                                        <span className="text-xl sm:text-xl text-blue-700">
-                                            {oumbooPrice}/-
-                                        </span>
+                                <div className="flex flex-col">
+                                    <div className="flex items-center gap-2 text-gray-400">
+                                        <span className="text-sm">Market Price:</span>
+                                        <span className="text-xl line-through">{marketPrice}/-</span>
                                     </div>
 
-                                    <span className="text-sm text-green-700 font-semibold bg-green-50 px-3 py-1 rounded-lg">
-                                        Save {saveAmount}/-
-                                    </span>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="text-sm text-gray-500">Oumboo Price:</span>
+                                            <span className="text-xl sm:text-xl text-blue-700">
+                                                {oumbooPrice}/-
+                                            </span>
+                                        </div>
+
+                                        <span className="text-sm text-green-700 font-semibold bg-green-50 px-3 py-1 rounded-lg">
+                                            Save {saveAmount}/-
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
                             </>
                         ) : (
                             <div>
@@ -168,7 +168,13 @@ const ProductDetails = async ({ params }) => {
                     </div>
 
                     {/* Add to Cart */}
-                    <AddToCartSection product={product} />
+                    <AddToCartSection
+                        product={{
+                            ...product,
+                            companyName: company?.companyName || product.companyName || ''
+                        }}
+                    />
+
 
                     {/* Trust Badges */}
                     <div className="grid grid-cols-3 gap-3 mt-8 pt-6 border-t border-gray-100">
@@ -192,4 +198,4 @@ const ProductDetails = async ({ params }) => {
     );
 };
 
-export default ProductDetails;
+export default ProductDetails

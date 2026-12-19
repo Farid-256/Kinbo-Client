@@ -1,12 +1,15 @@
 'use client'
 
-import { getAllOrders, updateOrderStatus } from '@/lib/api/products'
-import { useSession } from '@/lib/auth-client'
+import { getAllOrders, getSellerCompany, updateOrderStatus } from '@/lib/api/products'
+import { authClient, useSession } from '@/lib/auth-client'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import { FaMapMarkerAlt, FaPhone, FaUser, FaCheck, FaTimes } from 'react-icons/fa'
+
+const isMissingCompany = (item) =>
+    !item.companyName || item.companyName === 'Unknown Company'
 
 const AllOrders = () => {
     const { data: session, isPending } = useSession()
@@ -22,14 +25,85 @@ const AllOrders = () => {
         else if (user.role !== 'admin') router.push('/dashboard')
     }, [isPending, router, user])
 
-    // Fetch orders
+    // Fetch orders + resolve missing company names
     useEffect(() => {
         if (!user || user.role !== 'admin') return
 
         const fetchOrders = async () => {
             try {
                 const data = await getAllOrders()
-                setOrders(data || [])
+                const orderList = Array.isArray(data) ? data : []
+
+                const allItems = orderList.flatMap(order => order.items || [])
+
+                const productIdsWithoutSeller = [
+                    ...new Set(
+                        allItems
+                            .filter(item => isMissingCompany(item) && !item.sellerId && item.productId)
+                            .map(item => item.productId)
+                    )
+                ]
+
+                let sellerByProductId = {}
+                if (productIdsWithoutSeller.length > 0) {
+                    const { data: tokenData } = await authClient.token()
+                    const token = tokenData?.token
+
+                    const productResults = await Promise.all(
+                        productIdsWithoutSeller.map(async (pid) => {
+                            try {
+                                const res = await fetch(
+                                    `${process.env.NEXT_PUBLIC_BASE_URL}/api/products/${pid}`,
+                                    { headers: token ? { authorization: `Bearer ${token}` } : {} }
+                                )
+                                if (!res.ok) return null
+                                const prod = await res.json()
+                                return prod?.sellerId ? [pid, prod.sellerId] : null
+                            } catch {
+                                return null
+                            }
+                        })
+                    )
+                    sellerByProductId = Object.fromEntries(productResults.filter(Boolean))
+                }
+
+                const getSellerId = (item) =>
+                    item.sellerId || sellerByProductId[item.productId] || null
+
+                const sellerIds = [
+                    ...new Set(
+                        allItems
+                            .filter(isMissingCompany)
+                            .map(getSellerId)
+                            .filter(Boolean)
+                    )
+                ]
+
+                const companyResults = await Promise.all(
+                    sellerIds.map(async (sid) => {
+                        try {
+                            const company = await getSellerCompany(sid)
+                            return company?.companyName ? [sid, company.companyName] : null
+                        } catch {
+                            return null
+                        }
+                    })
+                )
+                const companyBySellerId = Object.fromEntries(companyResults.filter(Boolean))
+
+                const enrichedOrders = orderList.map(order => ({
+                    ...order,
+                    items: (order.items || []).map(item => {
+                        if (!isMissingCompany(item)) return item
+                        const sid = getSellerId(item)
+                        return {
+                            ...item,
+                            companyName: (sid && companyBySellerId[sid]) || 'Unknown Company'
+                        }
+                    })
+                }))
+
+                setOrders(enrichedOrders)
             } catch (error) {
                 console.error(error)
             } finally {
@@ -45,7 +119,7 @@ const AllOrders = () => {
             const result = await updateOrderStatus(orderId, newStatus)
             if (result.modifiedCount > 0) {
                 toast.success(`Order ${newStatus}!`)
-                setOrders(orders.map(o =>
+                setOrders(prev => prev.map(o =>
                     o._id === orderId ? { ...o, status: newStatus } : o
                 ))
             } else {
@@ -64,11 +138,11 @@ const AllOrders = () => {
     if (!user || user.role !== 'admin') return null
 
     return (
-        <div className="p-6 max-w-7xl mx-auto">
+        <div className="p-4 sm:p-6 max-w-7xl mx-auto">
 
             {/* Header */}
             <div className="mb-6">
-                <h1 className="text-3xl font-bold text-gray-800">All Orders</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">All Orders</h1>
                 <p className="text-gray-500 mt-1">Manage all customer orders</p>
             </div>
 
@@ -161,12 +235,12 @@ const AllOrders = () => {
                                                     unoptimized
                                                 />
                                                 <div className="flex-1">
-                                                    <div className='flex flex-col'>
+                                                    <div className="flex flex-col">
                                                         <h3 className="text-sm font-medium text-gray-800">{item.name}</h3>
-                                                        <h3>{
-                                                            item.companyName && <p className="text-xs text-blue-600 font-semibold mt-0.5">{item.companyName}</p>
-                                                        }</h3>
-                                                        <p className="text-sm font-medium text-gray-800">Quentity: {item.quantity}</p>
+                                                        <p className="text-xs text-blue-600 font-semibold mt-0.5">
+                                                            {item.companyName}
+                                                        </p>
+                                                        <p className="text-sm font-medium text-gray-800">Quantity: {item.quantity}</p>
                                                     </div>
 
                                                     {item.selectedVariant && (
@@ -188,8 +262,8 @@ const AllOrders = () => {
                                         <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">
                                             Total Amount
                                         </p>
-                                        <p className="text-3xl font-bold text-blue-700 mt-1">
-                                            {order.subtotal} Taka
+                                        <p className="text-3xl text-blue-700 mt-1">
+                                            {order.subtotal}/-
                                         </p>
                                         <p className="text-xs text-blue-500 mt-1">
                                             Cash on Delivery
@@ -217,7 +291,7 @@ const AllOrders = () => {
                                     {order.status === 'approved' && (
                                         <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-center">
                                             <p className="text-green-700 font-semibold text-sm">
-                                                ✅ Order Approved
+                                                Order Approved
                                             </p>
                                         </div>
                                     )}
@@ -225,7 +299,7 @@ const AllOrders = () => {
                                     {order.status === 'cancelled' && (
                                         <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-center">
                                             <p className="text-red-700 font-semibold text-sm">
-                                                ❌ Order Cancelled
+                                                Order Cancelled
                                             </p>
                                         </div>
                                     )}

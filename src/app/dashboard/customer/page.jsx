@@ -108,7 +108,7 @@ const CustomerPage = () => {
                     </div>
                     <div>
                         <p className="text-sm text-gray-500 font-medium">Total Spent</p>
-                        <h3 className="text-3xl font-bold text-gray-800">{totalSpent} Taka</h3>
+                        <h3 className="text-3xl text-gray-600">{totalSpent}/-</h3>
                         <p className="text-xs text-gray-400 mt-1">All purchases</p>
                     </div>
                 </div>
@@ -166,13 +166,13 @@ const CustomerPage = () => {
                                                         unoptimized
                                                     />
                                                     <div className="flex-1">
-                                                        <p className="text-sm font-medium text-gray-800">{item.name}</p>
+                                                        <p className="text-sm font-medium text-gray-600">{item.name}</p>
                                                         <p className="text-xs text-gray-500">
-                                                            {item.price} X {item.quantity} Taka
+                                                            {item.price} X {item.quantity}/-
                                                         </p>
                                                     </div>
-                                                    <p className="text-sm font-bold text-gray-800">
-                                                        {Number(item.price) * item.quantity} Taka
+                                                    <p className="text-sm font-bold text-gray-600">
+                                                        {Number(item.price) * item.quantity}/-
                                                     </p>
                                                 </div>
                                             ))}
@@ -185,8 +185,8 @@ const CustomerPage = () => {
                                             <p className="text-xs font-semibold text-blue-600 uppercase tracking-wide">
                                                 Total
                                             </p>
-                                            <p className="text-2xl font-bold text-blue-700 mt-1">
-                                                {order.subtotal} Taka
+                                            <p className="text-2xl text-blue-700 mt-1">
+                                                {order.subtotal}/-
                                             </p>
                                             <p className="text-xs text-blue-500 mt-1">
                                                 Cash on Delivery
