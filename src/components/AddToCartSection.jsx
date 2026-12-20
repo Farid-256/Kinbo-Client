@@ -6,6 +6,14 @@ import { useSession } from '@/lib/auth-client'
 import { FaMinus, FaPlus, FaShoppingCart, FaBan } from 'react-icons/fa'
 import { toast } from 'react-toastify'
 
+const parseVariantPrice = (variantText) => {
+    if (!variantText || typeof variantText !== 'string') return null
+    const match = variantText.match(/=\s*(\d+(?:\.\d+)?)/)
+    if (!match) return null
+    const parsed = Number(match[1])
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+}
+
 const AddToCartSection = ({ product }) => {
     const [quantity, setQuantity] = useState(1)
     const [selectedVariant, setSelectedVariant] = useState('')
@@ -52,11 +60,14 @@ const AddToCartSection = ({ product }) => {
             legacyDiscount > 0 &&
             legacyDiscount < marketPrice
 
-        const finalPrice = hasOumbooPrice
+        const basePrice = hasOumbooPrice
             ? rawOumbooPrice
             : hasLegacyDiscount
                 ? legacyDiscount
                 : marketPrice
+
+        const variantPrice = parseVariantPrice(selectedVariant)
+        const finalPrice = variantPrice ?? basePrice
 
         await addToCart(product, quantity, finalPrice, selectedVariant)
         toast.success('Added to cart')
