@@ -37,7 +37,7 @@ const Register = () => {
             <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
 
                 <h2 className="text-3xl font-bold text-center text-gray-800 mb-2">Create Account</h2>
-                <p className="text-center text-gray-500 mb-6">Join Kinbo and start shopping</p>
+                <p className="text-center text-gray-500 mb-6">Join oumboo and start shopping</p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
 

@@ -44,7 +44,7 @@ const Login = () => {
             <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
 
                 <h2 className="text-3xl font-bold text-center text-gray-800 mb-2">Welcome Back</h2>
-                <p className="text-center text-gray-500 mb-6">Login to your Kinbo account</p>
+                <p className="text-center text-gray-500 mb-6">Login to your oumboo account</p>
 
                 {/* Divider */}
                 <div className="flex items-center gap-4 mb-4">
