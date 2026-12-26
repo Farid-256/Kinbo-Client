@@ -25,7 +25,6 @@ const EditProduct = () => {
     const [imageUrl, setImageUrl] = useState('')
     const fileInputRef = useRef(null)
 
-    // Product fetch
     useEffect(() => {
         if (!productId) return
 
@@ -45,7 +44,6 @@ const EditProduct = () => {
         fetchProduct()
     }, [productId])
 
-    //ImgBB upload handler
     const handleImageUpload = async (e) => {
         const file = e.target.files[0]
         if (!file) return
@@ -85,7 +83,6 @@ const EditProduct = () => {
         }
     }
 
-    // Form Submit handler
     const handleSubmit = async (e) => {
         e.preventDefault()
         setSubmitting(true)
@@ -93,22 +90,30 @@ const EditProduct = () => {
         const formData = new FormData(e.currentTarget)
         const productData = Object.fromEntries(formData.entries())
 
+        const marketPrice = Number(productData.marketPrice)
+        const oumbooPrice = productData.oumbooPrice
+            ? Number(productData.oumbooPrice)
+            : marketPrice
+
         const updatedData = {
             name: productData.name,
             category: productData.category,
-            price: Number(productData.price),
-            discountPrice: Number(productData.discountPrice) || 0,
+            marketPrice,
+            oumbooPrice,
             stock: Number(productData.stock),
-            image: imageUrl,                          // 👈 state থেকে
+            image: imageUrl,
             description: productData.description
         }
 
         try {
             const result = await updateProduct(productId, updatedData)
 
-            if (result.modifiedCount > 0 || result.matchedCount > 0) {
+            if (result.modifiedCount > 0) {
                 toast.success('Product updated successfully!')
                 router.push('/dashboard/seller/products')
+                router.refresh()
+            } else if (result.matchedCount > 0) {
+                toast.info('No changes detected')
             } else {
                 toast.error('Failed to update product')
             }
@@ -132,10 +137,11 @@ const EditProduct = () => {
         return <h3 className="text-center py-20 text-red-500">Product not found</h3>
     }
 
+    const initialOumbooPrice = product.oumbooPrice ?? ''
+    const initialMarketPrice = product.marketPrice ?? product.price ?? ''
+
     return (
         <div className="p-6 max-w-4xl mx-auto">
-
-            {/* Page Header */}
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-800">Edit Product</h1>
@@ -146,10 +152,7 @@ const EditProduct = () => {
                 </Link>
             </div>
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6">
-
-                {/* Product Name & Category */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
@@ -170,34 +173,38 @@ const EditProduct = () => {
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                         >
                             <option value="">Select Category</option>
-                            <option value="Food">Food</option>
+                            <option value="Rice">Rice</option>
+                            <option value="Flour">Flour</option>
+                            <option value="Lentils/Dal">Lentils/Dal</option>
+                            <option value="Oil">Oil</option>
+                            <option value="Chemical">Chemical</option>
                             <option value="Chicken">Chicken</option>
                             <option value="Fish">Fish</option>
                             <option value="Egg">Egg</option>
-                            <option value="Chemical">Chemical</option>
+                            <option value="Spices">Spices</option>
                             <option value="Others">Others</option>
                         </select>
                     </div>
                 </div>
 
-                {/* Price, Discount & Stock */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Price (৳)</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Oumboo Price (৳)</label>
                         <input
                             type="number"
-                            name="price"
-                            defaultValue={product.price}
-                            required
+                            name="oumbooPrice"
+                            defaultValue={initialOumbooPrice}
+                            placeholder="খালি রাখলে discount থাকবে না"
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Discount Price</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Market Price (৳)</label>
                         <input
                             type="number"
-                            name="discountPrice"
-                            defaultValue={product.discountPrice || ''}
+                            name="marketPrice"
+                            defaultValue={initialMarketPrice}
+                            required
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                     </div>
@@ -213,7 +220,6 @@ const EditProduct = () => {
                     </div>
                 </div>
 
-                {/* Image Upload (ImgBB) */}
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                         Product Image <span className="text-red-500">*</span>
@@ -258,7 +264,6 @@ const EditProduct = () => {
                     </div>
                 </div>
 
-                {/* Description */}
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Product Description</label>
                     <textarea
@@ -270,7 +275,6 @@ const EditProduct = () => {
                     ></textarea>
                 </div>
 
-                {/* Submit Button */}
                 <div className="pt-4 border-t border-gray-100 flex gap-3">
                     <button
                         type="submit"
@@ -286,7 +290,6 @@ const EditProduct = () => {
                         Cancel
                     </Link>
                 </div>
-
             </form>
         </div>
     )

@@ -10,7 +10,6 @@ export const getCompanyProducts = async (sellerId, status = 'active') => {
 
 
 export const getAllProducts = async ({ page = 1, limit = 32, search = '', company = '', category = '' }) => {
-    // URL তৈরি করলাম
     let url = `${baseUrl}/api/products?status=active&page=${page}&limit=${limit}`;
     if (search) url += `&search=${encodeURIComponent(search)}`;
     if (company) url += `&company=${encodeURIComponent(company)}`;
